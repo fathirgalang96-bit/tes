@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan Digital - Dian & Gigis</title>
+    
+    <!-- Google Fonts: Playfair Display, Great Vibes & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        cursive: ['Great Vibes', 'cursive'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        mahogany: {
+                            50: '#faf6f5',
+                            100: '#f5ecea',
+                            200: '#ebd6d2',
+                            300: '#dbaea7',
+                            400: '#c47d73',
+                            500: '#a35146',
+                            600: '#8b3e34',
+                            700: '#6f2f27',
+                            800: '#4a1e19', /* Main Rich Mahogany */
+                            900: '#331411',
+                            gold: '#c5a880',
+                            goldLight: '#e5d5be'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 15s linear infinite',
+                        'bounce-slow': 'bounce 2.5s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass {
+            background: rgba(250, 246, 245, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(74, 30, 25, 0.15);
+        }
+        .bg-wood {
+            background-color: #331411;
+            background-image: radial-gradient(rgba(197, 168, 128, 0.1) 1px, transparent 0),
+                              radial-gradient(rgba(197, 168, 128, 0.1) 1px, transparent 0);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf6f5;
+            color: #331411;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="overflow-hidden selection:bg-mahogany-300 selection:text-mahogany-900">
+
+    <!-- OVERLAY COVER (Pintu Masuk Undangan) -->
+    <div id="welcome-cover" class="fixed inset-0 z-50 flex flex-col items-center justify-between text-center p-6 transition-all duration-1000 ease-in-out" style="background-image: linear-gradient(to bottom, rgba(51, 20, 17, 0.75), rgba(33, 11, 9, 0.92)), url('https://lh3.googleusercontent.com/d/1ipV_HEjh4WqQbl2wbSdNTIm2kor5ahS7'); background-size: cover; background-position: center;">
+        
+        <div class="pt-8">
+            <span class="text-mahogany-goldLight text-xs tracking-[0.4em] uppercase block mb-2">The Wedding Of</span>
+            <div class="w-16 h-[1px] bg-mahogany-goldLight mx-auto"></div>
+        </div>
+
+        <div class="my-auto py-8">
+            <h1 class="font-cursive text-white text-6xl md:text-8xl my-4 drop-shadow-lg">Dian & Gigis</h1>
+            <p class="font-serif italic text-mahogany-goldLight text-lg md:text-xl tracking-wide">Minggu, 28 Juni 2026</p>
+            
+            <div class="mt-12 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 max-w-sm mx-auto shadow-2xl text-white">
+                <p class="text-xs text-mahogany-100 uppercase tracking-widest mb-1">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+                <h3 id="guest-name" class="font-serif text-xl font-semibold text-white my-2">Tamu Undangan Istimewa</h3>
+                <p class="text-xs text-mahogany-200 italic">Kami mengundang Anda untuk merayakan hari istimewa kami.</p>
+            </div>
+        </div>
+
+        <div class="pb-8">
+            <button onclick="window.openInvitation()" class="inline-flex items-center gap-2 bg-mahogany-800 hover:bg-mahogany-900 text-white font-serif px-8 py-3.5 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 duration-300">
+                <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l8.25-5.5a2 2 0 011.5 0L21 10"></path>
+                </svg>
+                <span>Buka Undangan</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTROLS & NAVIGATION -->
+    <button id="music-toggle" onclick="window.toggleMusic()" class="hidden fixed bottom-6 right-6 z-40 bg-mahogany-800 text-white p-4 rounded-full shadow-2xl focus:outline-none transition-all hover:scale-110 active:scale-90" aria-label="Toggle Musik">
+        <span id="music-icon-wrapper" class="block w-6 h-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6L4.5 9H1.5v6h3l4.5 3.75V5.25z" />
+            </svg>
+        </span>
+    </button>
+
+    <nav id="bottom-nav" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass shadow-2xl rounded-full px-6 py-3 border border-mahogany-200 w-[92%] max-w-md transition-all duration-500">
+        <div class="flex justify-around items-center">
+            <a href="#home" class="flex flex-col items-center text-mahogany-600 hover:text-mahogany-800 transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-[9px] mt-1 font-semibold">Mempelai</span>
+            </a>
+            <a href="#event" class="flex flex-col items-center text-mahogany-600 hover:text-mahogany-800 transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-[9px] mt-1 font-semibold">Acara</span>
+            </a>
+            <a href="#gallery" class="flex flex-col items-center text-mahogany-600 hover:text-mahogany-800 transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-[9px] mt-1 font-semibold">Galeri</span>
+            </a>
+            <a href="#rsvp" class="flex flex-col items-center text-mahogany-600 hover:text-mahogany-800 transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+                </svg>
+                <span class="text-[9px] mt-1 font-semibold">RSVP</span>
+            </a>
+        </div>
+    </nav>
+
+    <div id="main-content" class="h-screen overflow-y-auto overflow-x-hidden scroll-smooth hide-scrollbar opacity-0">
+        
+        <header id="home" class="relative min-h-screen flex flex-col justify-center items-center text-center px-4 overflow-hidden" style="background-image: linear-gradient(to bottom, rgba(51, 20, 17, 0.7), rgba(33, 11, 9, 0.9)), url('https://lh3.googleusercontent.com/d/1HwwGJ1xrlfTg_HSEjq9WrduQ6CeZNbcn'); background-size: cover; background-position: center;">
+            <div class="absolute inset-0 pointer-events-none opacity-20">
+                <div class="absolute top-0 left-0 w-32 md:w-64">
+                    <svg viewBox="0 0 100 100" fill="currentColor" class="text-mahogany-goldLight">
+                        <path d="M0,0 C30,10 60,40 50,70 C40,60 10,40 0,0" />
+                        <path d="M0,30 C40,40 50,70 30,100 C20,80 10,60 0,30" />
+                    </svg>
+                </div>
+                <div class="absolute bottom-0 right-0 w-32 md:w-64 transform rotate-180">
+                    <svg viewBox="0 0 100 100" fill="currentColor" class="text-mahogany-goldLight">
+                        <path d="M0,0 C30,10 60,40 50,70 C40,60 10,40 0,0" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="z-10 max-w-2xl px-4 text-white">
+                <span class="text-mahogany-goldLight text-xs md:text-sm tracking-[0.5em] uppercase block mb-4">Walimatul 'Urs</span>
+                <h2 class="font-serif text-2xl md:text-3xl font-medium text-white mb-6">The Wedding Celebration Of</h2>
+                
+                <h1 class="font-cursive text-mahogany-goldLight text-7xl md:text-9xl my-4 drop-shadow-md animate-pulse-slow">Dian & Gigis</h1>
+                
+                <p class="font-serif text-mahogany-100 text-sm md:text-base italic mb-12 max-w-xl mx-auto leading-relaxed">
+                    "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang..."
+                    <span class="block mt-2 font-semibold font-sans text-xs not-italic text-mahogany-goldLight">— QS. Ar-Rum: 21</span>
+                </p>
+                
+                <div class="inline-grid grid-cols-4 gap-2 md:gap-4 bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl shadow-2xl max-w-lg mx-auto w-full">
+                    <div class="bg-white/15 rounded-xl p-3 border border-white/10">
+                        <span id="days" class="font-serif text-2xl md:text-4xl font-bold text-white block">00</span>
+                        <span class="text-[10px] text-mahogany-100 uppercase tracking-widest font-semibold">Hari</span>
+                    </div>
+                    <div class="bg-white/15 rounded-xl p-3 border border-white/10">
+                        <span id="hours" class="font-serif text-2xl md:text-4xl font-bold text-white block">00</span>
+                        <span class="text-[10px] text-mahogany-100 uppercase tracking-widest font-semibold">Jam</span>
+                    </div>
+                    <div class="bg-white/15 rounded-xl p-3 border border-white/10">
+                        <span id="minutes" class="font-serif text-2xl md:text-4xl font-bold text-white block">00</span>
+                        <span class="text-[10px] text-mahogany-100 uppercase tracking-widest font-semibold">Menit</span>
+                    </div>
+                    <div class="bg-white/15 rounded-xl p-3 border border-white/10">
+                        <span id="seconds" class="font-serif text-2xl md:text-4xl font-bold text-white block">00</span>
+                        <span class="text-[10px] text-mahogany-100 uppercase tracking-widest font-semibold">Detik</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/80 text-xs animate-bounce flex flex-col items-center">
+                <span class="tracking-widest uppercase text-[10px] text-mahogany-100 font-bold">Gulir Kebawah</span>
+                <svg class="w-4 h-4 mt-2 text-mahogany-goldLight" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                </svg>
+            </div>
+        </header>
+
+        <section class="py-20 px-4 bg-white relative">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="mb-16">
+                    <h3 class="font-serif text-2xl md:text-3xl text-mahogany-800 mb-4">Assalamu’alaikum Warahmatullahi Wabarakatuh</h3>
+                    <p class="max-w-2xl mx-auto text-sm md:text-base text-mahogany-600 leading-relaxed">
+                        Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center relative">
+                    <div class="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 select-none">
+                        <span class="font-cursive text-mahogany-gold text-7xl">&</span>
+                    </div>
+
+                    <div class="flex flex-col items-center p-6 glass rounded-3xl shadow-md border border-mahogany-100 hover:shadow-lg transition-shadow">
+                        <div class="w-44 h-44 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-mahogany-gold shadow-md flex items-center justify-center bg-mahogany-100 mb-6">
+                            <img src="https://lh3.googleusercontent.com/d/1Uk0Mp9S2LbuozS0JEqBJiH4UtHHNUTm9" alt="Dian Mardiana" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/4a1e19/ffffff?text=Dian';">
+                        </div>
+                        <h4 class="font-serif text-2xl font-bold text-mahogany-800 mb-1">Dian Mardiana</h4>
+                        <p class="text-xs text-mahogany-500 tracking-wider uppercase mb-3">Putra dari</p>
+                        <p class="text-base text-mahogany-800 font-bold font-serif">Bapak Dede Sukarja</p>
+                        <p class="text-sm text-mahogany-700 font-medium font-serif">& Ibu Sumiati</p>
+                        
+                        <div class="flex gap-3 mt-4 text-mahogany-gold hover:text-mahogany-700">
+                            <a href="https://www.instagram.com/dian_pusatt_0?igsh=NGFmNzN3YXU2c2l5" target="_blank" class="text-xs text-mahogany-600 hover:text-mahogany-800 flex items-center gap-1 transition-colors">
+                                <svg class="w-3.5 h-3.5 inline" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                                </svg> 
+                                <span>@dian_pusatt_0</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center p-6 glass rounded-3xl shadow-md border border-mahogany-100 hover:shadow-lg transition-shadow">
+                        <div class="w-44 h-44 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-mahogany-gold shadow-md flex items-center justify-center bg-mahogany-100 mb-6">
+                            <img src="https://lh3.googleusercontent.com/d/1XlvJ4QuE3u-4pFpWFgZuNycFZ0jPX8vX" alt="Gigis Rahmawati" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/4a1e19/ffffff?text=Gigis';">
+                        </div>
+                        <h4 class="font-serif text-2xl font-bold text-mahogany-800 mb-1">Gigis Rahmawati</h4>
+                        <p class="text-xs text-mahogany-500 tracking-wider uppercase mb-3">Putri dari</p>
+                        <p class="text-base text-mahogany-800 font-bold font-serif">Bapak Suhara</p>
+                        <p class="text-sm text-mahogany-700 font-medium font-serif">& Ibu Sri Maryati</p>
+                        
+                        <div class="flex gap-3 mt-4 text-mahogany-gold hover:text-mahogany-700">
+                            <a href="https://www.instagram.com/rahma231173?igsh=MXQ1b2Q0cDFtd3Zxdw==" target="_blank" class="text-xs text-mahogany-600 hover:text-mahogany-800 flex items-center gap-1 transition-colors">
+                                <svg class="w-3.5 h-3.5 inline" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                                </svg> 
+                                <span>@rahma231173</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="event" class="py-20 px-4 bg-mahogany-50 relative">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-mahogany-gold text-xs tracking-[0.4em] uppercase block mb-2">Waktu & Lokasi</span>
+                    <h2 class="font-serif text-3xl md:text-4xl text-mahogany-800 font-semibold">Pelaksanaan Acara</h2>
+                    <div class="w-16 h-[2px] bg-mahogany-gold mx-auto mt-4"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                    <div class="bg-white rounded-3xl border border-mahogany-200 p-8 flex flex-col justify-between shadow-md hover:shadow-lg transition-all">
+                        <div>
+                            <div class="flex justify-center items-center w-12 h-12 rounded-2xl bg-mahogany-100 text-mahogany-800 mb-6 mx-auto">
+                                <svg class="w-6 h-6 text-mahogany-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-bold text-mahogany-800 text-center mb-6">Akad Nikah</h3>
+                            <ul class="space-y-4 text-sm text-mahogany-600 text-center">
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Hari & Tanggal</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Minggu, 28 Juni 2026</span>
+                                </li>
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Waktu</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Pukul 08:00 WIB - Selesai</span>
+                                </li>
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Tempat & Alamat</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Kp. Ciamana RT/RW.003/001</span>
+                                    <span class="text-xs text-mahogany-500 mt-1">Kab. Garut, Jawa Barat</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <a href="https://maps.app.goo.gl/VoeZFRyaVjyo6gWG6?g_st=ac" target="_blank" class="inline-flex items-center gap-2 bg-mahogany-800 hover:bg-mahogany-900 text-white font-serif text-xs px-6 py-3 rounded-full transition-colors shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"></path>
+                                </svg>
+                                <span>Petunjuk Lokasi Maps</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-mahogany-200 p-8 flex flex-col justify-between shadow-md hover:shadow-lg transition-all">
+                        <div>
+                            <div class="flex justify-center items-center w-12 h-12 rounded-2xl bg-mahogany-100 text-mahogany-800 mb-6 mx-auto">
+                                <svg class="w-6 h-6 text-mahogany-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif text-2xl font-bold text-mahogany-800 text-center mb-6">Resepsi</h3>
+                            <ul class="space-y-4 text-sm text-mahogany-600 text-center">
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Hari & Tanggal</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Minggu, 28 Juni 2026</span>
+                                </li>
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Waktu</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Pukul 11:00 WIB - Selesai</span>
+                                </li>
+                                <li class="flex flex-col items-center">
+                                    <span class="text-xs uppercase tracking-wider font-semibold text-mahogany-gold">Tempat & Alamat</span>
+                                    <span class="text-base font-semibold text-mahogany-800 mt-1">Kp. Ciamana RT/RW.003/001</span>
+                                    <span class="text-xs text-mahogany-500 mt-1">Kab. Garut, Jawa Barat</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <a href="https://maps.app.goo.gl/VoeZFRyaVjyo6gWG6?g_st=ac" target="_blank" class="inline-flex items-center gap-2 bg-mahogany-800 hover:bg-mahogany-900 text-white font-serif text-xs px-6 py-3 rounded-full transition-colors shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"></path>
+                                </svg>
+                                <span>Petunjuk Lokasi Maps</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 max-w-md mx-auto bg-white rounded-3xl border border-mahogany-200 p-8 text-center shadow-md hover:shadow-lg transition-all">
+                    <div class="flex justify-center items-center w-12 h-12 rounded-2xl bg-mahogany-100 text-mahogany-800 mb-6 mx-auto">
+                        <svg class="w-6 h-6 text-mahogany-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25h1.5v1.5h-1.5v-1.5zM18 18h1.5v1.5H18V18zM15 15h1.5v1.5H15V15zM12 18h1.5v1.5H12V18zM15 12h1.5v1.5H15V12zM12 15h1.5v1.5H12V15zM18 12h1.5v1.5H18V12zM15 18h1.5v1.5H15V18zM18 15h1.5v1.5H18V15z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-mahogany-800 mb-2">Pindai QR Code Lokasi</h3>
+                    <p class="text-xs text-mahogany-500 mb-6">Pindai kode QR di bawah ini menggunakan kamera ponsel Anda untuk langsung terhubung dengan rute navigasi Google Maps.</p>
+                    
+                    <div class="inline-block p-4 bg-white border-2 border-mahogany-gold rounded-2xl shadow-inner mb-6">
+                        <img src="https://lh3.googleusercontent.com/d/1FZJcDB2U9blfqR51d8_YAzmMEpJfdJWN" alt="QR Code Lokasi Pernikahan" class="w-48 h-48 md:w-56 md:h-56 object-contain mx-auto" onerror="this.onerror=null; this.src='https://placehold.co/300x300/4a1e19/ffffff?text=QR+Code+Lokasi';">
+                    </div>
+                    
+                    <p class="text-xs italic text-mahogany-600 font-medium">Kp. Ciamana, Kab. Garut, Jawa Barat</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery" class="py-20 px-4 bg-white">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-mahogany-gold text-xs tracking-[0.4em] uppercase block mb-2">Galeri Keindahan</span>
+                    <h2 class="font-serif text-3xl md:text-4xl text-mahogany-800 font-semibold">Momen Bahagia</h2>
+                    <div class="w-16 h-[2px] bg-mahogany-gold mx-auto mt-4"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="relative group overflow-hidden rounded-2xl shadow-md border border-mahogany-100 h-80 transition-transform duration-300 hover:scale-[1.03]">
+                        <img src="https://lh3.googleusercontent.com/d/1Uk0Mp9S2LbuozS0JEqBJiH4UtHHNUTm9" alt="Prewedding Dian Gigis 1" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x600/4a1e19/ffffff?text=Prewedding+1';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-mahogany-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-white font-serif text-sm italic">Cinta yang Tulus</span>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-2xl shadow-md border border-mahogany-100 h-80 transition-transform duration-300 hover:scale-[1.03]">
+                        <img src="https://lh3.googleusercontent.com/d/1XlvJ4QuE3u-4pFpWFgZuNycFZ0jPX8vX" alt="Prewedding Dian Gigis 2" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x600/4a1e19/ffffff?text=Prewedding+2';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-mahogany-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-white font-serif text-sm italic">Meniti Kebersamaan</span>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-2xl shadow-md border border-mahogany-100 h-80 transition-transform duration-300 hover:scale-[1.03]">
+                        <img src="https://lh3.googleusercontent.com/d/1ipV_HEjh4WqQbl2wbSdNTIm2kor5ahS7" alt="Prewedding Dian Gigis 3" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x600/4a1e19/ffffff?text=Prewedding+3';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-mahogany-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-white font-serif text-sm italic">Saling Menjaga</span>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-2xl shadow-md border border-mahogany-100 h-80 transition-transform duration-300 hover:scale-[1.03]">
+                        <img src="https://lh3.googleusercontent.com/d/1HwwGJ1xrlfTg_HSEjq9WrduQ6CeZNbcn" alt="Prewedding Dian Gigis 4" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x600/4a1e19/ffffff?text=Prewedding+4';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-mahogany-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-white font-serif text-sm italic">Hingga Akhir Hayat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rsvp" class="py-20 px-4 bg-mahogany-50">
+            <div class="max-w-4xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                    
+                    <div class="bg-white rounded-3xl p-8 border border-mahogany-200 shadow-lg">
+                        <h3 class="font-serif text-2xl font-bold text-mahogany-800 mb-2">Konfirmasi Kehadiran</h3>
+                        <p class="text-xs text-mahogany-500 mb-6">Silakan isi formulir kehadiran di bawah ini untuk mengonfirmasi kehadiran Anda.</p>
+                        
+                        <form id="rsvp-form" onsubmit="window.submitRSVP(event)" class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-xs font-semibold text-mahogany-800 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                                <input type="text" id="name" required class="w-full px-4 py-3 rounded-xl border border-mahogany-200 focus:outline-none focus:border-mahogany-gold text-sm bg-mahogany-50/50" placeholder="Contoh: Budi Santoso">
+                            </div>
+
+                            <div>
+                                <label for="status" class="block text-xs font-semibold text-mahogany-800 uppercase tracking-wider mb-2">Konfirmasi Kehadiran</label>
+                                <select id="status" required class="w-full px-4 py-3 rounded-xl border border-mahogany-200 focus:outline-none focus:border-mahogany-gold text-sm bg-white">
+                                    <option value="" disabled selected>Pilih Status Kehadiran</option>
+                                    <option value="Hadir">Insya Allah Hadir</option>
+                                    <option value="Tidak Hadir">Maaf, Berhalangan Hadir</option>
+                                    <option value="Tentatif">Masih Belum Pasti</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="wishes" class="block text-xs font-semibold text-mahogany-800 uppercase tracking-wider mb-2">Ucapan & Doa Restu</label>
+                                <textarea id="wishes" required rows="4" class="w-full px-4 py-3 rounded-xl border border-mahogany-200 focus:outline-none focus:border-mahogany-gold text-sm bg-mahogany-50/50" placeholder="Tulis ucapan serta doa terbaik Anda untuk kedua mempelai..."></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-mahogany-800 hover:bg-mahogany-900 text-white font-serif py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+                                </svg>
+                                <span>Kirim Ucapan & Konfirmasi</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex flex-col h-full max-h-[500px]">
+                        <h3 class="font-serif text-2xl font-bold text-mahogany-800 mb-2">Dinding Doa & Ucapan</h3>
+                        <p class="text-xs text-mahogany-500 mb-6">Pesan manis dan doa hangat dari kerabat terkasih.</p>
+                        
+                        <div id="wishes-list" class="flex-1 overflow-y-auto space-y-4 pr-2 max-h-[380px] scroll-smooth hide-scrollbar">
+                            <div class="bg-white/60 p-4 rounded-2xl border border-mahogany-100 italic text-center text-sm text-mahogany-400">
+                                Belum ada ucapan, jadilah yang pertama menyampaikan doa restu!
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-20 bg-mahogany-900 text-white text-center relative overflow-hidden bg-wood">
+            <div class="z-10 relative max-w-xl mx-auto px-6">
+                <p class="font-serif italic text-lg md:text-xl text-mahogany-100 mb-8">
+                    Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami berdua.
+                </p>
+                <div class="w-16 h-[1px] bg-mahogany-gold mx-auto my-6"></div>
+                <h2 class="font-cursive text-mahogany-200 text-5xl md:text-6xl my-6">Wassalamu’alaikum Wr. Wb.</h2>
+                <h3 class="font-serif text-2xl font-semibold tracking-wide mt-12 mb-2">Dian & Gigis</h3>
+                <p class="text-[10px] text-mahogany-300 uppercase tracking-[0.3em]">Sampai Jumpa di Hari Bahagia Kami</p>
+                
+                <div class="mt-16 pt-8 border-t border-mahogany-800">
+                    <p class="text-[10px] text-mahogany-500 font-bold uppercase tracking-widest">&copy; 2026 Dian & Gigis</p>
+                    <p class="text-[9px] text-mahogany-400 mt-1">Desain By 9a.lang</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <audio id="wedding-audio" loop preload="auto">
+        <source src="https://archive.org/download/romanticas90/Shania%20Twain%20-%20You%27re%20Still%20The%20One.mp3" type="audio/mpeg">
+        <source src="https://archive.org/download/shaniatwainyourestilltheone/Shania%20Twain%20-%20You%27re%20Still%20The%20One.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const LOCAL_STORAGE_KEY = 'wedding_rsvp_wishes_dian_gigis_v1';
+        const defaultWishes = [
+            { name: "Siti Nurhaliza", status: "Hadir", text: "Selamat menempuh hidup baru Dian dan Gigis! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah." },
+            { name: "Ahmad Jaelani", status: "Hadir", text: "Lancar jaya bro Dian! Ikut bahagia atas kebahagiaan kalian." },
+            { name: "Ria Lestari", status: "Tidak Hadir", text: "Happy Wedding Dian & Gigis! Mohon maaf berhalangan hadir langsung karena luar kota, doa terbaik menyertai kalian." }
+        ];
+
+        let wishesMemoryStore = [...defaultWishes];
+
+        function getWishes() {
+            try {
+                const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (stored) return JSON.parse(stored);
+            } catch (e) {}
+            return wishesMemoryStore;
+        }
+
+        function saveWishes(wishes) {
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(wishes)); } catch (e) {}
+            wishesMemoryStore = wishes;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const guestName = params.get('to');
+            if (guestName) document.getElementById('guest-name').innerText = decodeURIComponent(guestName);
+            loadWishes();
+        });
+
+        const audio = document.getElementById('wedding-audio');
+        let isPlaying = false;
+        let isSynthesizerFallbackActive = false;
+        const audioMirrors = ["https://archive.org/download/romanticas90/Shania%20Twain%20-%20You%27re%20Still%20The%20One.mp3", "https://archive.org/download/shaniatwainyourestilltheone/Shania%20Twain%20-%20You%27re%20Still%20The%20One.mp3"];
+        let currentMirrorIndex = 0;
+
+        function startMusic() {
+            if (!audio) return;
+            audio.volume = 0.55;
+            audio.play().then(() => { isPlaying = true; updateMusicIcon(); }).catch(e => {
+                setTimeout(() => { if (!isPlaying && !isSynthesizerFallbackActive) tryNextMirrorOrFallback(); }, 3000);
+            });
+        }
+
+        function tryNextMirrorOrFallback() {
+            if (isSynthesizerFallbackActive) return;
+            currentMirrorIndex++;
+            if (currentMirrorIndex < audioMirrors.length && audio) {
+                audio.src = audioMirrors[currentMirrorIndex];
+                audio.load();
+                audio.play().then(() => { isPlaying = true; updateMusicIcon(); }).catch(tryNextMirrorOrFallback);
+            } else { startSynthesizerFallback(); }
+        }
+
+        window.openInvitation = function() {
+            startMusic();
+            document.getElementById('music-toggle').classList.remove('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+            const cover = document.getElementById('welcome-cover');
+            if (cover) cover.classList.add('-translate-y-full');
+            const main = document.getElementById('main-content');
+            if (main) { main.classList.remove('opacity-0'); main.classList.add('opacity-100'); }
+            document.body.classList.remove('overflow-hidden');
+            initCountdown();
+            try { if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.85 }, colors: ['#a35146', '#ebd6d2', '#c5a880'] }); } catch (err) {}
+        };
+
+        window.toggleMusic = function() {
+            if (isSynthesizerFallbackActive) { toggleSynthMusic(); return; }
+            if (isPlaying) { audio.pause(); isPlaying = false; } else { audio.play().catch(tryNextMirrorOrFallback); isPlaying = true; }
+            updateMusicIcon();
+        };
+
+        function updateMusicIcon() {
+            const iconWrapper = document.getElementById('music-icon-wrapper');
+            if (!iconWrapper) return;
+            iconWrapper.innerHTML = isPlaying ? 
+                `<svg class="w-6 h-6 animate-pulse" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V7.82l8-1.6v5.294A4.37 4.37 0 0015 11c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V3z"></path></svg>` : 
+                `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6L4.5 9H1.5v6h3l4.5 3.75V5.25z" /></svg>`;
+        }
+
+        function initCountdown() {
+            const targetDate = new Date("June 28, 2026 09:00:00").getTime();
+            const timer = setInterval(() => {
+                const now = new Date().getTime();
+                const diff = targetDate - now;
+                if (diff <= 0) { clearInterval(timer); return; }
+                document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById('minutes').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById('seconds').innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        function loadWishes() {
+            const wishes = getWishes();
+            const container = document.getElementById('wishes-list');
+            if (!container) return;
+            container.innerHTML = '';
+            wishes.slice().reverse().forEach(wish => {
+                const wishCard = document.createElement('div');
+                wishCard.className = "bg-white p-4 rounded-2xl shadow-sm border border-mahogany-100";
+                wishCard.innerHTML = `<div class="flex justify-between items-center mb-2"><h4 class="font-serif font-bold text-sm text-mahogany-800">${escapeHTML(wish.name)}</h4></div><p class="text-xs text-mahogany-600 leading-relaxed">${escapeHTML(wish.text)}</p>`;
+                container.appendChild(wishCard);
+            });
+        }
+
+        window.submitRSVP = function(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const status = document.getElementById('status').value;
+            const wishes = document.getElementById('wishes').value;
+            saveWishes([...getWishes(), { name, status, text: wishes }]);
+            document.getElementById('name').value = '';
+            document.getElementById('wishes').value = '';
+            loadWishes();
+        };
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag] || tag));
+        }
+    </script>
+</body>
+</html>
